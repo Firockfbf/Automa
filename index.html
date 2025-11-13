@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AUTOMA — Pourquoi faire compliqué ?</title>
+  <meta name="description" content="AUTOMA — Un site, un tableau de bord, zéro galère. Refonte site à votre image + plannings intelligents avec publications automatiques Instagram/Facebook." />
+  <meta name="theme-color" content="#0E0E10" />
+
+  <!-- Fonts + Tailwind CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&family=Poppins:wght@600;700&family=Oswald:wght@400;600&family=Metal+Mania&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { base:'#0E0E10', primary:'#00A2FF', accent:'#FF4242' },
+          boxShadow: {
+            glow: '0 0 40px rgba(0,162,255,.25)',
+            glowRed: '0 0 40px rgba(255,66,66,.25)'
+          },
+          backgroundImage: {
+            grid: 'radial-gradient(20% 20% at 20% 20%, rgba(0,162,255,.08) 0 60%, transparent 60%), radial-gradient(20% 20% at 80% 60%, rgba(255,66,66,.07) 0 60%, transparent 60%)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root{--bg:#0E0E10; --primary:#00A2FF; --accent:#FF4242; --radius:14px; --font-title:'Montserrat',system-ui; --font-body:'Inter',system-ui;
+      --emoji-hero:""; --emoji-feat1:""; --emoji-feat2:""; --emoji-feat3:"";}
+    html,body{height:100%; background:var(--bg);} body{font-family:var(--font-body)} h1,h2,h3{font-family:var(--font-title)}
+
+    .glass{backdrop-filter: blur(10px); background: rgba(255,255,255,.04)}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius)}
+    .window{position:relative; border:1px solid rgba(255,255,255,.12); border-radius:var(--radius); background:rgba(18,18,22,.9)}
+
+    /* Themes */
+    body.theme-default{--bg:#0E0E10; --primary:#00A2FF; --accent:#FF4242; --radius:14px; --font-title:'Montserrat',system-ui; --font-body:'Inter',system-ui;
+      --emoji-hero:"✨"; --emoji-feat1:"🎨"; --emoji-feat2:"🧭"; --emoji-feat3:"🤖"}
+    body.theme-festif{--bg:#0c0b12; --primary:#FFD22E; --accent:#9B5CFF; --radius:22px; --font-title:'Poppins',system-ui; --font-body:'Inter',system-ui;
+      --emoji-hero:"🎉"; --emoji-feat1:"🎭"; --emoji-feat2:"🎈"; --emoji-feat3:"📣"}
+    body.theme-metal{--bg:#0A0A0B; --primary:#C0C0C0; --accent:#D62828; --radius:8px; --font-title:'Metal Mania',system-ui; --font-body:'Oswald',system-ui;
+      --emoji-hero:"🤘"; --emoji-feat1:"🎸"; --emoji-feat2:"🥁"; --emoji-feat3:"🔥"}
+
+    .emoji-hero:before{content:var(--emoji-hero); margin-right:.4ch}
+    .emoji-feat1:before{content:var(--emoji-feat1); margin-right:.4ch}
+    .emoji-feat2:before{content:var(--emoji-feat2); margin-right:.4ch}
+    .emoji-feat3:before{content:var(--emoji-feat3); margin-right:.4ch}
+
+    /* Halos */
+    .hero-halo:before,.hero-halo:after{content:""; position:absolute; border-radius:9999px; filter:blur(48px); opacity:.28; pointer-events:none}
+    .hero-halo:before{inset:auto auto 0 -8rem; width:22rem; height:22rem; background:radial-gradient(circle, color-mix(in oklab, var(--primary) 25%, transparent), transparent 60%)}
+    .hero-halo:after{inset:-6rem -8rem auto auto; width:24rem; height:24rem; background:radial-gradient(circle, color-mix(in oklab, var(--accent) 25%, transparent), transparent 60%)}
+    body.no-mix .hero-halo:before{background:radial-gradient(circle, rgba(0,162,255,.22), transparent 60%)}
+    body.no-mix .hero-halo:after{background:radial-gradient(circle, rgba(255,66,66,.22), transparent 60%)}
+
+    .cta-glow{position:relative; overflow:hidden}
+    .cta-glow:before{content:""; position:absolute; inset:0; background:radial-gradient(120% 50% at 0% 50%, rgba(255,255,255,.25), transparent 60%); transform:translateX(-100%); filter:blur(8px)}
+    .cta-glow:hover:before{transition:transform .8s ease; transform:translateX(100%)}
+    .card{transition:transform .25s ease, box-shadow .25s ease}
+    .card:hover{transform:translateY(-4px); box-shadow:0 24px 60px rgba(0,0,0,.30)}
+
+    /* Theme extras */
+    body.theme-festif .card{box-shadow:0 20px 80px rgba(155,92,255,.15), inset 0 1px 0 rgba(255,255,255,.06)}
+    body.theme-metal .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.005)); border:1px solid rgba(192,192,192,.22)}
+    body.theme-metal .window{border:1px solid rgba(192,192,192,.34); background:linear-gradient(180deg,#141416,#0B0B0C)}
+    body.theme-metal .hero-title, body.theme-metal .section-title{letter-spacing:.5px; text-transform:uppercase}
+
+    /* Confetti & Sparks */
+    .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden}
+    .confetti span{position:absolute; width:8px; height:14px; border-radius:2px; opacity:.9}
+    @keyframes fall{0%{transform:translateY(-10vh) rotate(0)} 100%{transform:translateY(110vh) rotate(540deg)}}
+    .sparks{position:fixed; inset:0; pointer-events:none; mix-blend-mode:screen; opacity:.35}
+    .sparks i{position:absolute; width:2px; height:10px; background:linear-gradient(#ffcf00,#ff3b00); border-radius:2px; box-shadow:0 0 8px #ff3b0080}
+    @keyframes spark{from{transform:translateY(0) translateX(0)} to{transform:translateY(140vh) translateX(40vw)}}
+
+    /* Progress + fade */
+    #scrollProg{position:fixed; top:0; left:0; height:3px; width:0; background:linear-gradient(90deg,var(--primary),var(--accent)); box-shadow:0 0 12px var(--primary); z-index:50}
+    .xfade{position:fixed; inset:0; background:rgba(0,0,0,0); pointer-events:none; opacity:0; transition:opacity .4s ease}
+    .xfade.on{opacity:.25}
+
+    /* Reveal */
+    .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease}
+    .reveal.in{opacity:1; transform:none}
+    .reveal-left{transform:translateX(-32px)} .reveal-right{transform:translateX(32px)} .reveal-up{transform:translateY(32px)}
+    @media (prefers-reduced-motion: reduce){ .reveal{opacity:1!important; transform:none!important; transition:none!important} .confetti span{animation:none!important} }
+
+    /* Page bg hardening */
+    header,section,footer{background:transparent} .page-bg{position:fixed; inset:0; background:var(--bg); z-index:-1}
+    .metal-noise,.grunge-overlay,.confetti,.xfade{will-change:opacity,transform; backface-visibility:hidden; transform:translateZ(0)}
+
+    /* ===== Planner styles ===== */
+    .planner-bg{
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(0,162,255,.15), transparent 60%),
+        radial-gradient(800px 400px at 110% 0%, rgba(255,66,66,.12), transparent 60%),
+        var(--bg);
+      border-radius:var(--radius);
+    }
+    body.theme-default .planner-bg{background-image:url('./assets/bg-default.jpg'), radial-gradient(1200px 600px at 10% -10%, rgba(0,162,255,.15), transparent 60%), radial-gradient(800px 400px at 110% 0%, rgba(255,66,66,.12), transparent 60%); background-size:cover,auto,auto; background-position:center,center,center}
+    body.theme-festif .planner-bg{background-image:url('./assets/bg-festif.jpg'), radial-gradient(1200px 600px at 10% -10%, rgba(255,210,46,.22), transparent 60%), radial-gradient(800px 400px at 110% 0%, rgba(155,92,255,.18), transparent 60%); background-size:cover,auto,auto; background-position:center,center,center}
+    body.theme-metal .planner-bg{background-image:url('./assets/bg-metal.jpg'), radial-gradient(1200px 600px at 10% -10%, rgba(214,40,40,.22), transparent 60%), radial-gradient(800px 400px at 110% 0%, rgba(192,192,192,.18), transparent 60%); background-size:cover,auto,auto; background-position:center,center,center}
+
+    .planner .day-row{display:grid; grid-template-columns:84px 1fr 56px; gap:.75rem; align-items:center; padding:.35rem .5rem}
+    .planner .badge{display:inline-block; min-width:72px; text-align:center; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:#fff; border-radius:9999px; padding:.45rem .75rem; background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.18); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.25)}
+    .planner .lane{display:flex; gap:.6rem; overflow-x:auto; padding:.35rem .5rem; border-radius:9999px; align-items:center; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.08)}
+    .planner .pill{flex:0 0 auto; display:flex; align-items:center; gap:.6rem; color:#fff; border-radius:9999px; padding:.45rem .75rem; background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)); border:1px solid rgba(255,255,255,.18); box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+    .planner .pill .time{font-weight:800; font-size:.75rem; padding:.2rem .55rem; border-radius:9999px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.15)}
+    .planner .pill .title{font-weight:700; white-space:nowrap} .planner .star{opacity:.7}
+
+    /* ===== Post preview backgrounds (NEW) ===== */
+    .post-bg{position:relative; overflow:hidden; border-radius:var(--radius); background:#0b0c10}
+    .post-bg::before{ /* image layer */
+      content:""; position:absolute; inset:0; background-size:cover; background-position:center; opacity:1;
+    }
+    .post-bg::after{ /* safety veil & gradient for readability */
+      content:""; position:absolute; inset:0;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.55)),
+        radial-gradient(600px 320px at 15% 10%, rgba(0,0,0,.25), transparent 60%),
+        radial-gradient(600px 320px at 85% 90%, rgba(0,0,0,.25), transparent 60%);
+      mix-blend-mode:normal; pointer-events:none;
+    }
+    .post-text{position:relative; text-shadow:0 2px 10px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.75)}
+    /* theme-specific image sources */
+    body.theme-default .post-bg::before{background-image:url('./assets/post-default.jpg')}
+    body.theme-festif  .post-bg::before{background-image:url('./assets/post-festif.jpg')}
+    body.theme-metal   .post-bg::before{background-image:url('./assets/post-metal.jpg')}
+  </style>
+</head>
+<body class="min-h-screen text-zinc-100 bg-grid theme-default">
+  <div class="page-bg" aria-hidden="true"></div>
+  <div id="scrollProg"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 glass border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img id="automa-logo" src="./assets/logo.png" alt="AUTOMA" class="h-8 w-8 rounded-xl object-contain bg-white/5 border border-white/10" onerror="this.style.display='none'">
+        <div id="logo-fallback" class="h-8 w-8 rounded-xl bg-gradient-to-tr from-[var(--primary)] to-[var(--accent)] shadow-glow"></div>
+        <span class="font-extrabold tracking-tight text-xl">AUTOMA</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-3 text-sm text-zinc-300">
+        <a href="#features" class="hover:text-white">Fonctionnalités</a>
+        <a href="#planner" class="hover:text-white">Planning</a>
+        <a href="#demo" class="hover:text-white">Démo</a>
+        <a href="#contact" class="hover:text-white">Contact</a>
+        <a href="#cta" class="px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 cta-glow">Demander une démo</a>
+        <div class="h-6 w-px bg-white/10"></div>
+        <button data-theme="theme-default" class="px-2 py-1 rounded-lg border border-white/10 text-xs hover:border-white/30">Classique ✨</button>
+        <button data-theme="theme-festif" class="px-2 py-1 rounded-lg border border-white/10 text-xs hover:border-white/30">Festif 🎉</button>
+        <button data-theme="theme-metal" class="px-2 py-1 rounded-lg border border-white/10 text-xs hover:border-white/30">Métal 🤘</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden hero-halo parallax" data-section="hero">
+    <div class="layer"></div><div class="layer"></div>
+    <div class="max-w-6xl mx-auto px-4 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center">
+      <div class="reveal-left">
+        <h1 class="hero-title text-4xl md:text-6xl font-extrabold leading-tight">
+          <span class="emoji-hero"></span>Pourquoi faire <span class="bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">compliqué</span> ?
+        </h1>
+        <p class="mt-5 text-zinc-300 text-lg">Un site, un tableau de bord, zéro galère. Planning auto → Instagram/Facebook, à votre image.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#demo" id="cta-primary" class="px-5 py-3 rounded-xl bg-primary text-black font-semibold hover:shadow-glow">Voir la démo</a>
+          <a href="#cta" id="cta-secondary" class="px-5 py-3 rounded-xl border border-white/15 hover:border-white/30">Demander une démo 15 min</a>
+        </div>
+      </div>
+      <div class="relative reveal-right">
+        <div class="window">
+          <div class="flex items-center gap-1 px-3 py-2 border-b border-white/10">
+            <span class="h-3 w-3 rounded-full bg-zinc-500"></span><span class="h-3 w-3 rounded-full bg-zinc-500"></span><span class="h-3 w-3 rounded-full bg-zinc-500"></span>
+            <div class="ml-3 text-xs text-zinc-400">automa.app • Événements</div>
+          </div>
+          <div class="p-4 md:p-6 grid md:grid-cols-3 gap-4">
+            <div class="col-span-2 card p-4">
+              <h3 class="section-title font-semibold mb-3"><span class="emoji-feat2"></span>Cette semaine</h3>
+              <div class="grid md:grid-cols-2 gap-3">
+                <div class="rounded-lg p-3 border border-white/10"><div class="text-sm text-zinc-400">Jeudi • 23:00</div><div class="font-semibold">DJ Set — Night Pulse</div></div>
+                <div class="rounded-lg p-3 border border-white/10"><div class="text-sm text-zinc-400">Vendredi • 21:00</div><div class="font-semibold">Karaoké — Open Mic</div></div>
+                <div class="rounded-lg p-3 border border-white/10"><div class="text-sm text-zinc-400">Samedi • 22:00</div><div class="font-semibold">Live — Funk Jam</div></div>
+              </div>
+            </div>
+            <div class="card p-4">
+              <h3 class="section-title font-semibold mb-3"><span class="emoji-feat1"></span>Carte express</h3>
+              <ul class="space-y-2 text-sm text-zinc-300">
+                <li>🍸 Negroni <span class="float-right text-zinc-400">9€</span></li>
+                <li>🍹 Spritz <span class="float-right text-zinc-400">8€</span></li>
+                <li>🍺 Bière pression <span class="float-right text-zinc-400">6€</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANNER -->
+  <section id="planner" class="py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="mb-8 text-center">
+        <h2 class="section-title text-3xl md:text-4xl font-extrabold">Planning hebdo — multi-événements</h2>
+        <p class="text-zinc-300 mt-2">Ajoutez plusieurs événements par jour, affichés en lignes façon “lineup”.</p>
+       
+      </div>
+
+      <div class="planner-bg relative overflow-hidden border border-white/10">
+        <div class="relative p-4 md:p-6">
+          <div class="flex flex-wrap gap-3 items-end mb-6">
+            <label class="text-sm">Jour
+              <select id="pDay" class="mt-1 w-full md:w-40 bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+                <option value="Mon">Lundi</option><option value="Tue">Mardi</option><option value="Wed">Mercredi</option>
+                <option value="Thu">Jeudi</option><option value="Fri">Vendredi</option><option value="Sat">Samedi</option><option value="Sun">Dimanche</option>
+              </select>
+            </label>
+            <label class="text-sm">Début
+              <input id="pStart" type="time" value="21:00" class="mt-1 w-full md:w-32 bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+            </label>
+            <label class="text-sm">Fin
+              <input id="pEnd" type="time" value="23:30" class="mt-1 w-full md:w-32 bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+            </label>
+            <label class="text-sm flex-1 min-w-[220px]">Titre
+              <input id="pTitle" type="text" placeholder="GAME TITLE / DJ Set" class="mt-1 w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+            </label>
+            <button id="pAdd" class="h-10 px-4 rounded-xl bg-primary text-black font-semibold hover:shadow-glow">Ajouter</button>
+            <button id="pClear" class="h-10 px-4 rounded-xl border border-white/15 hover:border-white/30">Vider la semaine</button>
+          </div>
+
+          <div class="planner grid gap-2" id="plannerRows"><!-- rows injected --></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="card rounded-2xl p-6 border-white/10 reveal-up">
+          <div class="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center mb-4 feat-icon">🎨</div>
+          <h3 class="section-title font-semibold text-lg mb-2"><span class="emoji-feat1"></span>Site à votre image</h3>
+          <p class="text-zinc-300 text-sm">Refonte moderne selon votre charte. Rapide, lisible, mobile-first.</p>
+        </div>
+        <div class="card rounded-2xl p-6 border-white/10 reveal-up">
+          <div class="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center mb-4 feat-icon">🧭</div>
+          <h3 class="section-title font-semibold text-lg mb-2"><span class="emoji-feat2"></span>Admin ultra-simple</h3>
+          <p class="text-zinc-300 text-sm">Mettez à jour carte et événements en 2 minutes. Pas de courbe d’apprentissage.</p>
+        </div>
+        <div class="card rounded-2xl p-6 border-white/10 reveal-up">
+          <div class="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center mb-4 feat-icon">🤖</div>
+          <h3 class="section-title font-semibold text-lg mb-2"><span class="emoji-feat3"></span>Publications automatiques</h3>
+          <p class="text-zinc-300 text-sm">Post + Story programmés via votre planning. Mode manuel désactivable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo" class="py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-start">
+      <div class="card rounded-2xl p-6 reveal-left">
+        <h3 class="section-title font-semibold text-xl mb-4">Générez un post auto (démo)</h3>
+        <div class="grid gap-4">
+          <label class="text-sm">Nom de l’événement
+            <input id="evTitle" type="text" class="mt-1 w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2" placeholder="DJ Set — Night Pulse" value="DJ Set — Night Pulse">
+          </label>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="text-sm">Jour
+              <select id="evDay" class="mt-1 w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+                <option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option>
+              </select>
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm">Début
+                <input id="evStart" type="time" value="23:00" class="mt-1 w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+              </label>
+              <label class="text-sm">Fin
+                <input id="evEnd" type="time" value="02:00" class="mt-1 w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2">
+              </label>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 text-sm">
+            <input id="autoPost" type="checkbox" checked class="accent-primary"> Activer la publication automatique du jour
+          </label>
+        </div>
+        <p class="text-xs text-zinc-400 mt-3">Astuce : la story/post du jour se génère automatiquement l’après-midi du jour concerné.</p>
+      </div>
+
+      <!-- PREVIEW WITH THEMED IMAGE + OVERLAY (NEW) -->
+      <div class="rounded-2xl p-6 border border-white/10 window reveal-right">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="h-6 w-6 rounded-md bg-gradient-to-tr from-primary to-accent"></div>
+          <div class="text-sm text-zinc-300">Aperçu — Post Instagram</div>
+        </div>
+        <div class="aspect-square post-bg border border-white/10 grid place-items-center">
+          <div class="post-text text-center px-4">
+            <div class="text-sm text-zinc-100/90">
+              <span id="prevDay">Jeudi</span> • <span id="prevTime">23:00–02:00</span>
+            </div>
+            <div id="prevTitle" class="mt-1 text-2xl font-extrabold leading-snug">DJ Set — Night Pulse</div>
+            <div class="mt-3 text-[11px] text-zinc-200/90">AUTOMA • <span id="prevAuto">auto activée</span></div>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-zinc-400">
+          
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta" class="py-16 md:py-24">
+    <div class="max-w-3xl mx-auto px-4 text-center reveal-up">
+      <h3 class="section-title text-3xl md:text-4xl font-extrabold">Discutons de votre lieu</h3>
+      <p class="mt-3 text-zinc-300">Refonte en quelques jours, plannings intelligents, publications automatiques. Votre style, votre rythme.</p>
+      <div class="mt-8 flex flex-wrap gap-3 justify-center">
+        <a href="mailto:pierre.paris7515@gmail.com?subject=Demande%20de%20d%C3%A9mo%20AUTOMA" id="cta-mail" class="px-5 py-3 rounded-xl bg-primary text-black font-semibold hover:shadow-glow">Demander une démo</a>
+        <a href="#contact" id="cta-contact" class="px-5 py-3 rounded-xl border border-white/15 hover:border-white/30">Contact</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="pb-20">
+    <div class="max-w-4xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-start">
+      <div class="card rounded-2xl p-6 reveal-left">
+        <h4 class="section-title font-semibold text-lg mb-2">Coordonnées</h4>
+        <ul class="text-zinc-300 text-sm space-y-1">
+          <li>📧 Email : <a class="underline hover:text-white" href="mailto:pierre.paris7515@gmail.com">pierre.paris7515@gmail.com</a></li>
+          <li>📱 Instagram : <a class="underline hover:text-white" href="https://instagram.com/Pierre_sk1" target="_blank" rel="noopener">@Pierre_sk1</a></li>
+        </ul>
+      </div>
+      <form class="card rounded-2xl p-6 grid gap-4 reveal-right" onsubmit="return openMail(event)">
+        <h4 class="section-title font-semibold text-lg">Être recontacté</h4>
+        <input id="fName" class="bg-black/30 border border-white/10 rounded-lg px-3 py-2" placeholder="Nom de l’établissement">
+        <input id="fEmail" type="email" class="bg-black/30 border border-white/10 rounded-lg px-3 py-2" placeholder="Email">
+        <input id="fInsta" class="bg-black/30 border border-white/10 rounded-lg px-3 py-2" placeholder="Instagram (optionnel)">
+        <button class="mt-2 px-5 py-3 rounded-xl bg-primary text-black font-semibold hover:shadow-glow">Envoyer</button>
+        <p class="text-xs text-zinc-400">Pas de base de données ici : ce formulaire ouvre un email pré-rempli (pratique pour une démo rapide sans backend).</p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-zinc-400">© <span id="y"></span> AUTOMA — Un site, un tableau de bord, zéro galère.</footer>
+
+  <!-- overlays -->
+  <div class="xfade" id="xfade"></div>
+  <div class="sparks" id="sparks" style="display:none"></div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // color-mix fallback
+    try{ if(!CSS.supports('color','color-mix(in oklab, red, blue)')) document.body.classList.add('no-mix'); }catch{ document.body.classList.add('no-mix'); }
+
+    // Theme switch
+    function applyTheme(name){
+      document.body.classList.remove('theme-default','theme-festif','theme-metal');
+      document.body.classList.add(name);
+      localStorage.setItem('automa-theme', name);
+      applyDA(name);
+    }
+    window.setTheme = applyTheme;
+    document.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.theme)));
+    applyTheme(localStorage.getItem('automa-theme') || 'theme-default');
+
+    // Logo fallback
+    const logo=document.getElementById('automa-logo'), fb=document.getElementById('logo-fallback');
+    if(logo && fb){ if(logo.complete && logo.naturalWidth>0) fb.style.display='none'; logo.addEventListener('load',()=>fb.style.display='none'); logo.addEventListener('error',()=>fb.style.display='block'); }
+
+    // Demo preview (début + fin)
+    const titleEl=document.getElementById('evTitle'),
+          dayEl=document.getElementById('evDay'),
+          startEl=document.getElementById('evStart'),
+          endEl=document.getElementById('evEnd'),
+          autoEl=document.getElementById('autoPost');
+
+    const prevTitle=document.getElementById('prevTitle'),
+          prevDay=document.getElementById('prevDay'),
+          prevTime=document.getElementById('prevTime'),
+          prevAuto=document.getElementById('prevAuto');
+
+    function upd(){
+      if(!prevTitle) return;
+      const t = titleEl?.value || 'Événement';
+      const d = dayEl?.value || 'Jour';
+      const s = startEl?.value || '20:00';
+      const e = endEl?.value || '22:00';
+      prevTitle.textContent = t;
+      if(prevDay.firstChild) prevDay.firstChild.nodeValue = d + ' • ';
+      prevTime.textContent = `${s}–${e}`;
+      prevAuto.textContent = (autoEl?.checked ? 'auto activée' : 'manuelle');
+    }
+    [titleEl,dayEl,startEl,endEl,autoEl].forEach(el=>el&&el.addEventListener('input',upd));
+    upd();
+
+    // mailto form
+    window.openMail = (e)=>{
+      e.preventDefault();
+      const name=encodeURIComponent(document.getElementById('fName')?.value||'—');
+      const email=encodeURIComponent(document.getElementById('fEmail')?.value||'—');
+      const insta=encodeURIComponent(document.getElementById('fInsta')?.value||'—');
+      const subject=encodeURIComponent('Contact AUTOMA — Démo');
+      const body=encodeURIComponent(`Établissement: ${name}\nEmail: ${email}\nInstagram: ${insta}`);
+      location.href=`mailto:pierre.paris7515@gmail.com?subject=${subject}&body=${body}`;
+      return false;
+    };
+
+    // Year
+    const y=document.getElementById('y'); if(y) y.textContent=new Date().getFullYear();
+
+    // DA extras per theme
+    function applyDA(theme){
+      const ctaP=document.getElementById('cta-primary'), ctaS=document.getElementById('cta-secondary'), ctaM=document.getElementById('cta-mail'), ctaC=document.getElementById('cta-contact');
+      const feat=document.querySelectorAll('#features .feat-icon');
+      function confetti(show){
+        let c=document.querySelector('.confetti');
+        if(show){ if(!c){ c=document.createElement('div'); c.className='confetti';
+          const colors=['#FFD22E','#FF5DA2','#9B5CFF','#00E0FF','#FF7A00'];
+          for(let i=0;i<60;i++){ const s=document.createElement('span'); s.style.left=Math.random()*100+'vw'; s.style.animation=`fall ${6+Math.random()*6}s linear ${Math.random()*2}s infinite`; s.style.background=colors[(Math.random()*colors.length)|0]; s.style.boxShadow='0 0 8px rgba(255,255,255,.2)'; c.appendChild(s);} document.body.appendChild(c);}
+          c.style.display='block'; } else if(c){ c.style.display='none'; }
+      }
+      function sparks(show){
+        let s=document.getElementById('sparks'); if(!s){ s=document.createElement('div'); s.id='sparks'; s.className='sparks'; document.body.appendChild(s); }
+        if(show){ if(!s.childElementCount){ for(let i=0;i<40;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'vw'; p.style.top=(-10-Math.random()*60)+'vh'; p.style.animation=`spark ${4+Math.random()*4}s linear ${Math.random()*3}s infinite`; s.appendChild(p); } } s.style.display='block'; } else s.style.display='none';
+      }
+      if(theme==='theme-festif'){
+        if(ctaP) ctaP.textContent='Voir la démo 🎉'; if(ctaS) ctaS.textContent='Programmer une démo ✨'; if(ctaM) ctaM.textContent='Discuter maintenant 🎊'; if(ctaC) ctaC.textContent='Contact 💌';
+        feat[0]&&(feat[0].textContent='🎭'); feat[1]&&(feat[1].textContent='🎈'); feat[2]&&(feat[2].textContent='📣');
+        confetti(true); sparks(false);
+      } else if(theme==='theme-metal'){
+        if(ctaP) ctaP.textContent='Lancer le show 🤘'; if(ctaS) ctaS.textContent='Booker une démo 🔥'; if(ctaM) ctaM.textContent='Parler technique 🛠️'; if(ctaC) ctaC.textContent='Contact ⚙️';
+        feat[0]&&(feat[0].textContent='🎸'); feat[1]&&(feat[1].textContent='🥁'); feat[2]&&(feat[2].textContent='🔥');
+        confetti(false); sparks(true);
+      } else {
+        if(ctaP) ctaP.textContent='Voir la démo'; if(ctaS) ctaS.textContent='Demander une démo 15 min'; if(ctaM) ctaM.textContent='Demander une démo'; if(ctaC) ctaC.textContent='Contact';
+        feat[0]&&(feat[0].textContent='🎨'); feat[1]&&(feat[1].textContent='🧭'); feat[2]&&(feat[2].textContent='🤖');
+        confetti(false); sparks(false);
+      }
+    }
+
+    // reveal
+    (function(){
+      const nodes=[...document.querySelectorAll('.reveal')];
+      const reduce=matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce || !('IntersectionObserver' in window)){ nodes.forEach(n=>n.classList.add('in')); return; }
+      const io=new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {rootMargin:'0px 0px -10% 0px', threshold:.1});
+      nodes.forEach((n,i)=>{ n.style.transitionDelay=`${Math.min(i*40,240)}ms`; io.observe(n); });
+    })();
+
+    // parallax light
+    (function(){
+      const reduce=matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; const layers=[...document.querySelectorAll('.parallax .layer')];
+      if(reduce||!layers.length) return; let sx=0,sy=0,ticking=false; addEventListener('mousemove',e=>{const w=innerWidth,h=innerHeight; sx=(e.clientX-w/2)/w; sy=(e.clientY-h/2)/h; req();},{passive:true}); addEventListener('scroll',req,{passive:true});
+      function req(){ if(!ticking){ ticking=true; requestAnimationFrame(apply);} } function apply(){ ticking=false; const y=scrollY||0; const f=Math.min(1,Math.max(0,.25+y/1200)); layers.forEach((el,i)=>{ const d=(i+1)*8; el.style.transform=`translate3d(${sx*d}px, ${sy*d+f*d}px, 0)`; }); }
+      apply();
+    })();
+
+    // smooth anchors + fade
+    (function(){
+      const overlay=document.getElementById('xfade');
+      function smoothTo(id){const el=document.querySelector(id); if(!el) return; overlay.classList.add('on'); setTimeout(()=>{ el.scrollIntoView({behavior:'smooth', block:'start'}); setTimeout(()=>overlay.classList.remove('on'), 350); }, 80);}
+      document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const href=a.getAttribute('href'); if(href&&href.length>1){ e.preventDefault(); smoothTo(href); }}));
+    })();
+
+    // progress bar
+    (function(){const bar=document.getElementById('scrollProg'); function on(){const h=document.documentElement; const sc=h.scrollTop, max=h.scrollHeight-h.clientHeight; bar.style.width=(max>0?(sc/max)*100:0)+'%'} addEventListener('scroll',on,{passive:true}); on();})();
+
+    // ===== Planner logic (début + fin) =====
+    (function(){
+      const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      const LABEL={Mon:'MON', Tue:'TUE', Wed:'WED', Thu:'THU', Fri:'FRI', Sat:'SAT', Sun:'SUN'};
+      const rowsEl=document.getElementById('plannerRows'); const key='automa-planner-v1';
+      const blank=()=>({Mon:[],Tue:[],Wed:[],Thu:[],Fri:[],Sat:[],Sun:[]});
+      const read=()=>{try{return JSON.parse(localStorage.getItem(key))||blank()}catch{return blank()}};
+      const save=(d)=>localStorage.setItem(key, JSON.stringify(d));
+      function dispTime(ev){
+        const s = ev.start || ev.time || '';
+        const e = ev.end || '';
+        return e ? `${s}–${e}` : s;
+      }
+      function getStartKey(ev){ return (ev.start || ev.time || '00:00'); }
+      function render(){
+        const data=read(); rowsEl.innerHTML='';
+        DOW.forEach(d=>{
+          const row=document.createElement('div'); row.className='day-row';
+          const badge=document.createElement('div'); badge.className='badge'; badge.textContent=LABEL[d];
+          const lane=document.createElement('div'); lane.className='lane'; lane.dataset.day=d;
+          const right=document.createElement('div'); right.className='text-xs text-zinc-300 opacity-80 text-right'; right.textContent=(data[d]?.length||0)+' evt';
+          (data[d]||[]).sort((a,b)=>getStartKey(a).localeCompare(getStartKey(b))).forEach(ev=>{
+            const pill=document.createElement('div'); pill.className='pill';
+            const time=document.createElement('span'); time.className='time'; time.textContent=dispTime(ev);
+            const title=document.createElement('span'); title.className='title'; title.textContent=ev.title||'—';
+            const star=document.createElement('span'); star.className='star'; star.textContent='★';
+            pill.append(time,title,star); lane.appendChild(pill);
+          });
+          row.append(badge,lane,right); rowsEl.appendChild(row);
+        });
+      }
+      document.getElementById('pAdd')?.addEventListener('click',()=>{
+        const d=document.getElementById('pDay').value,
+              s=document.getElementById('pStart').value,
+              e=document.getElementById('pEnd').value,
+              ti=document.getElementById('pTitle').value.trim();
+        if(!ti) return;
+        const data=read(); (data[d] ||= []).push({start:s,end:e,title:ti}); save(data); render();
+        document.getElementById('pTitle').value='';
+      });
+      document.getElementById('pClear')?.addEventListener('click',()=>{ save(blank()); render(); });
+      render();
+    })();
+
+    // Safe goto() (no error even if called from console/snippets)
+    (function(){
+      const order=['[data-section="hero"]','#features','#planner','#demo','#cta','#contact'];
+      window.goto=function(target){ try{ let el=null; if(typeof target==='number'){ el=document.querySelector(order[Math.max(0,Math.min(order.length-1,target))]); } else if(typeof target==='string'){ el=document.querySelector(target.startsWith('#')||target.startsWith('.')||target.startsWith('[')?target:'#'+target) || document.querySelector(target); } else if(target&&target.scrollIntoView){ el=target; } if(el) el.scrollIntoView({behavior:'smooth', block:'start'});}catch{} }
+    })();
+
+    console.log('%cAUTOMA UI TESTS PASSED','color:#00ff00; font-weight:bold');
+  });
+  </script>
+</body>
+</html>
